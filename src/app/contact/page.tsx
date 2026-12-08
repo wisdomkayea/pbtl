@@ -5,8 +5,68 @@ import "./page.css";
 import Link from "next/link";
 import { sendContactMessage } from "../../lib/contactApi";
 import { resolveUserLocation } from "../../lib/location";
+import { pickByLanguage, useLanguage } from "../../lib/language";
+
+const CONTACT_COPY = {
+	en: {
+		heading: "Contact us",
+		description:
+			"Whether you have a question, a project in mind, or simply want to explore what PBTL can do for your organisation, we are here and ready to listen. Reach out and let's start a conversation.",
+		firstName: "First Name",
+		lastName: "Last Name",
+		email: "Email",
+		companyName: "Company Name",
+		message: "Message",
+		submit: "Submit",
+		successFallback: "Contact message sent successfully",
+		errorFallback: "Unable to send contact message.",
+		privacyNote:
+			"All our services are carried out with the clear understanding that our customer data privacy is important, and we are committed to the protection of personal information in accordance with the General Data Protection Regulation (GDPR), the Nigeria Data Protection Act (NDPA), and other relevant global privacy regulations. For more information about our Data & Privacy Policy, please visit our",
+		privacyPolicy: "Privacy Policy",
+		pageAria: "Contact page",
+		contactInfoAria: "Contact information"
+	},
+	fr: {
+		heading: "Contactez-nous",
+		description:
+			"Que vous ayez une question, un projet en tete, ou que vous souhaitiez simplement explorer ce que PBTL peut faire pour votre organisation, nous sommes prets a vous ecouter. Parlons-en.",
+		firstName: "Prenom",
+		lastName: "Nom",
+		email: "Email",
+		companyName: "Nom de l'entreprise",
+		message: "Message",
+		submit: "Envoyer",
+		successFallback: "Message envoye avec succes",
+		errorFallback: "Impossible d'envoyer le message.",
+		privacyNote:
+			"Tous nos services sont fournis avec l'engagement clair de proteger les donnees clients, conformement au GDPR, au NDPA du Nigeria et aux autres regles mondiales de confidentialite. Pour plus d'informations sur notre politique de donnees et confidentialite, consultez notre",
+		privacyPolicy: "Politique de confidentialite",
+		pageAria: "Page de contact",
+		contactInfoAria: "Informations de contact"
+	},
+	es: {
+		heading: "Contactenos",
+		description:
+			"Si tiene una pregunta, un proyecto en mente, o solo quiere explorar lo que PBTL puede hacer por su organizacion, estamos aqui para escucharle. Hablemos.",
+		firstName: "Nombre",
+		lastName: "Apellido",
+		email: "Correo",
+		companyName: "Nombre de la empresa",
+		message: "Mensaje",
+		submit: "Enviar",
+		successFallback: "Mensaje enviado correctamente",
+		errorFallback: "No se pudo enviar el mensaje.",
+		privacyNote:
+			"Todos nuestros servicios se prestan con el compromiso de proteger la privacidad de los datos del cliente, en cumplimiento del GDPR, la NDPA de Nigeria y otras normas globales. Para mas informacion sobre nuestra politica de datos y privacidad, visite nuestra",
+		privacyPolicy: "Politica de privacidad",
+		pageAria: "Pagina de contacto",
+		contactInfoAria: "Informacion de contacto"
+	}
+} as const;
 
 function ContactUsPage() {
+	const { language } = useLanguage();
+	const copy = pickByLanguage(CONTACT_COPY, language);
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
@@ -45,10 +105,10 @@ function ContactUsPage() {
 				message: (formData.get("message")?.toString() ?? "").trim()
 			});
 
-			setToast({ type: "success", message: response.message || "Contact message sent successfully" });
+			setToast({ type: "success", message: response.message || copy.successFallback });
 			form.reset();
 		} catch (error) {
-			const errorMessage = error instanceof Error ? error.message : "Unable to send contact message.";
+			const errorMessage = error instanceof Error ? error.message : copy.errorFallback;
 			setToast({ type: "error", message: errorMessage });
 		} finally {
 			setIsSubmitting(false);
@@ -56,18 +116,16 @@ function ContactUsPage() {
 	};
 
 	return (
-		<section className="contact-site-page" aria-label="Contact page">
+		<section className="contact-site-page" aria-label={copy.pageAria}>
 
 			<div className="container contact-site-container">
 				<div className="contact-site-intro">
-					<h1>Contact us</h1>
+					<h1>{copy.heading}</h1>
 					<p>
-						Whether you have a question, a project in mind, or simply want to explore what
-						PBTL can do for your organisation, we are here and ready to listen. Reach out and
-						let&apos;s start a conversation.
+						{copy.description}
 					</p>
 
-					<div className="contact-site-details" aria-label="Contact information">
+					<div className="contact-site-details" aria-label={copy.contactInfoAria}>
 						<div className="contact-site-detail-item">
 							<span className="contact-site-detail-icon" aria-hidden="true">
 								<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" fill="none">
@@ -113,14 +171,14 @@ function ContactUsPage() {
 					<div className="contact-site-row-two">
 						<div className="contact-site-field">
 							<label htmlFor="firstName">
-								First Name <span>*</span>
+								{copy.firstName} <span>*</span>
 							</label>
 							<input id="firstName" name="firstName" type="text" required />
 						</div>
 
 						<div className="contact-site-field">
 							<label htmlFor="lastName">
-								Last Name <span>*</span>
+								{copy.lastName} <span>*</span>
 							</label>
 							<input id="lastName" name="lastName" type="text" required />
 						</div>
@@ -128,27 +186,27 @@ function ContactUsPage() {
 
 					<div className="contact-site-field">
 						<label htmlFor="email">
-							Email <span>*</span>
+							{copy.email} <span>*</span>
 						</label>
 						<input id="email" name="email" type="email" required />
 					</div>
 
 					<div className="contact-site-field">
 						<label htmlFor="companyName">
-							Company Name <span>*</span>
+							{copy.companyName} <span>*</span>
 						</label>
 						<input id="companyName" name="companyName" type="text" required />
 					</div>
 
 					<div className="contact-site-field">
 						<label htmlFor="message">
-							Message <span>*</span>
+							{copy.message} <span>*</span>
 						</label>
 						<textarea id="message" name="message" rows={3} required />
 					</div>
 
 					<button type="submit" className="contact-site-submit" disabled={isSubmitting}>
-						Submit
+						{copy.submit}
 					</button>
 
 					
@@ -161,7 +219,7 @@ function ContactUsPage() {
 				
 			</div>
 			<div className="container contact-site-privacy-note">
-				All our services are carried out with the clear understanding that our customer data privacy is important, and we are committed to the protection of personal information in accordance with the General Data Protection Regulation (GDPR), the Nigeria Data Protection Act (NDPA), and other relevant global privacy regulations. For more information about our Data & Privacy Policy, please visit our <span className="privacy-note"><Link href="/privacy-policy">Privacy Policy</Link></span>.
+				{copy.privacyNote} <span className="privacy-note"><Link href="/privacy-policy">{copy.privacyPolicy}</Link></span>.
 			</div>
 			
 		</section>

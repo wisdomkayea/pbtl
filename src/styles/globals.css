@@ -140,6 +140,64 @@ a {
 	flex-shrink: 0;
 }
 
+.site-language-switch {
+	position: relative;
+}
+
+.site-language-trigger {
+	align-items: center;
+	background: transparent;
+	border: 1px solid #e5e7eb;
+	border-radius: 999px;
+	color: #2a353d;
+	cursor: pointer;
+	display: inline-flex;
+	gap: 0.35rem;
+	height: 36px;
+	padding: 0 0.65rem;
+}
+
+.site-language-code {
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+}
+
+.site-language-menu {
+	background: #ffffff;
+	/* border: 1px solid #e5e7eb; */
+	border-radius: 0.6rem;
+	/* box-shadow: 0 12px 24px rgba(16, 24, 40, 0.12); */
+	list-style: none;
+	margin: 0;
+	min-width: 130px;
+	padding: 0.25rem;
+	position: absolute;
+	right: 0;
+	top: calc(100% + 0.35rem);
+	z-index: 45;
+}
+
+.site-language-option {
+	background: transparent;
+	border: 0;
+	border-radius: 0.45rem;
+	color: #2a353d;
+	cursor: pointer;
+	font-size: 0.82rem;
+	font-weight: 500;
+	padding: 0.45rem 0.6rem;
+	text-align: left;
+	width: 100%;
+}
+
+.site-language-option:hover,
+.site-language-option:focus-visible,
+.site-language-option-active {
+	background: #f3f4f6;
+	color: #9e371a;
+}
+
 .site-mobile-menu-toggle {
 	background: transparent;
 	border: 0;
@@ -320,6 +378,11 @@ a {
 
 .about-bridge-nav-link.site-nav-link-active {
 	color: #ffcec0;
+}
+
+.about-bridge-header .site-language-trigger {
+	border-color: rgba(255, 255, 255, 0.38);
+	color: #ffffff;
 }
 
 .about-bridge-quote-button {
@@ -719,6 +782,20 @@ a {
 
 	.site-mobile-panel-open {
 		display: flex;
+	}
+
+	.site-language-switch {
+		width: 100%;
+	}
+
+	.site-language-trigger {
+		justify-content: center;
+		width: 100%;
+	}
+
+	.site-language-menu {
+		left: 0;
+		right: 0;
 	}
 
 	.site-nav-links-wrap {

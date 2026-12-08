@@ -1,16 +1,47 @@
+"use client";
+
 import "./page.css";
+import { pickByLanguage, useLanguage } from "../../lib/language";
+
+const PRIVACY_COPY = {
+	en: {
+		heading: "Privacy Policy",
+		englishOnlyNotice: "",
+		pageAria: "Privacy policy page",
+		headingAria: "Privacy policy heading",
+		contentAria: "Privacy policy content"
+	},
+	fr: {
+		heading: "Politique de confidentialite",
+		englishOnlyNotice: "Le texte juridique complet est actuellement disponible en anglais.",
+		pageAria: "Page de politique de confidentialite",
+		headingAria: "En-tete de politique de confidentialite",
+		contentAria: "Contenu de politique de confidentialite"
+	},
+	es: {
+		heading: "Politica de privacidad",
+		englishOnlyNotice: "El texto legal completo esta disponible actualmente en ingles.",
+		pageAria: "Pagina de politica de privacidad",
+		headingAria: "Encabezado de politica de privacidad",
+		contentAria: "Contenido de politica de privacidad"
+	}
+} as const;
 
 function PrivacyPolicyPage() {
+	const { language } = useLanguage();
+	const copy = pickByLanguage(PRIVACY_COPY, language);
+
 	return (
-		<div className="privacy-page" aria-label="Privacy policy page">
-			<section className="privacy-hero" aria-label="Privacy policy heading">
+		<div className="privacy-page" aria-label={copy.pageAria}>
+			<section className="privacy-hero" aria-label={copy.headingAria}>
 				<div className="container privacy-hero-inner">
-					<h1>Privacy Policy</h1>
+					<h1>{copy.heading}</h1>
 				</div>
 			</section>
 
-			<section className="privacy-content-wrap" aria-label="Privacy policy content">
+			<section className="privacy-content-wrap" aria-label={copy.contentAria}>
 				<div className="container privacy-content">
+					{copy.englishOnlyNotice && <p>{copy.englishOnlyNotice}</p>}
 					<h2>INTRODUCTION</h2>
 					<p>
 						proliancetechnologies.com is an enterprise technology solutions platform provided by Proliance Business Technologies Limited (PBTL), a subsidiary of Proliance Ltd, a company duly registered with the Corporate Affairs Commission of Nigeria with Certificate of Incorporation number RC 1451877.

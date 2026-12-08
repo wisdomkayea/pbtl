@@ -1,20 +1,70 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { COMPANY_NAME } from "../../lib/constants";
 import CompanyLogoBlack from "../../assets/images/logo_black.png";
 import CompanyLogoWhite from "../../assets/images/logo_white.png";
+import { Globe02Icon } from "hugeicons-react";
+import { LANGUAGE_OPTIONS, pickByLanguage, useLanguage } from "../../lib/language";
 
+const HEADER_COPY = {
+	en: {
+		solutions: "Solutions",
+		products: "Products",
+		industries: "Industries",
+		contact: "Contact",
+		about: "About Us",
+		company: "Company",
+		requestDemo: "Request a Demo",
+		mainNavigation: "Main navigation",
+		openMenu: "Open menu",
+		closeMenu: "Close menu",
+		changeLanguage: "Change language",
+		selectLanguage: "Select language"
+	},
+	fr: {
+		solutions: "Solutions",
+		products: "Produits",
+		industries: "Secteurs",
+		contact: "Contact",
+		about: "A propos",
+		company: "Entreprise",
+		requestDemo: "Demander une demo",
+		mainNavigation: "Navigation principale",
+		openMenu: "Ouvrir le menu",
+		closeMenu: "Fermer le menu",
+		changeLanguage: "Changer la langue",
+		selectLanguage: "Choisir la langue"
+	},
+	es: {
+		solutions: "Soluciones",
+		products: "Productos",
+		industries: "Industrias",
+		contact: "Contacto",
+		about: "Nosotros",
+		company: "Empresa",
+		requestDemo: "Solicitar demo",
+		mainNavigation: "Navegacion principal",
+		openMenu: "Abrir menu",
+		closeMenu: "Cerrar menu",
+		changeLanguage: "Cambiar idioma",
+		selectLanguage: "Seleccionar idioma"
+	}
+} as const;
 
 function Header() {
 	const pathname = usePathname();
 	const router = useRouter();
+	const { language, setLanguage } = useLanguage();
 	const isAboutPage = pathname === "/about";
 	const isCompanySection = pathname === "/about" || pathname === "/contact";
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
 	const [isCompanyOpen, setIsCompanyOpen] = useState(false);
+	const [isLanguageOpen, setIsLanguageOpen] = useState(false);
+	const languageMenuRef = useRef<HTMLDivElement>(null);
+	const copy = pickByLanguage(HEADER_COPY, language);
 
 	const getNavClass = (isActive: boolean) =>
 		`nav-link site-nav-link ${isAboutPage ? "about-bridge-nav-link" : ""} ${isActive ? "site-nav-link-active" : ""}`;
@@ -22,7 +72,21 @@ function Header() {
 	useEffect(() => {
 		setIsMenuOpen(false);
 		setIsCompanyOpen(false);
+		setIsLanguageOpen(false);
 	}, [pathname]);
+
+	useEffect(() => {
+		const closeOnOutsideClick = (event: MouseEvent) => {
+			if (!languageMenuRef.current?.contains(event.target as Node)) {
+				setIsLanguageOpen(false);
+			}
+		};
+
+		document.addEventListener("mousedown", closeOnOutsideClick);
+		return () => {
+			document.removeEventListener("mousedown", closeOnOutsideClick);
+		};
+	}, []);
 
 	useEffect(() => {
 		const routesToPrefetch = ["/", "/solutions", "/industries", "/about", "/contact", "/request-quote", "/privacy-policy"];
@@ -49,7 +113,7 @@ function Header() {
 					onClick={() => setIsMenuOpen((open) => !open)}
 					aria-expanded={isMenuOpen}
 					aria-controls="site-primary-navigation"
-					aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+					aria-label={isMenuOpen ? copy.closeMenu : copy.openMenu}
 				>
 					<span className="site-mobile-menu-line" aria-hidden="true" />
 					<span className="site-mobile-menu-line" aria-hidden="true" />
@@ -59,7 +123,7 @@ function Header() {
 				<div className={`site-mobile-panel ${isMenuOpen ? "site-mobile-panel-open" : ""}`}>
 					<nav
 						id="site-primary-navigation"
-						aria-label="Main navigation"
+						aria-label={copy.mainNavigation}
 						className="site-nav-links-wrap"
 					>
 						<ul className="nav-list site-nav-list">
@@ -69,7 +133,7 @@ function Header() {
 									onClick={() => setIsMenuOpen(false)}
 									className={getNavClass(pathname === "/solutions")}
 								>
-									Solutions
+									{copy.solutions}
 								</Link>
 							</li>
 								<li>
@@ -78,7 +142,7 @@ function Header() {
 									onClick={() => setIsMenuOpen(false)}
 									className={getNavClass(pathname === "/")}
 								>
-									Products
+									{copy.products}
 								</Link>
 							</li>
 							<li>
@@ -87,7 +151,7 @@ function Header() {
 									onClick={() => setIsMenuOpen(false)}
 									className={getNavClass(pathname === "/industries")}
 								>
-									Industries
+									{copy.industries}
 								</Link>
 							</li>
 						
@@ -100,7 +164,7 @@ function Header() {
 									}}
 									className={getNavClass(pathname === "/contact")}
 								>
-									Contact
+									{copy.contact}
 								</Link>
 							</li>
 							<li className="site-nav-mobile-only">
@@ -112,7 +176,7 @@ function Header() {
 									}}
 									className={getNavClass(pathname === "/about")}
 								>
-									About Us
+									{copy.about}
 								</Link>
 							</li>
 
@@ -124,7 +188,7 @@ function Header() {
 										aria-expanded={isCompanyOpen}
 										aria-controls="company-submenu"
 									>
-										Company
+										{copy.company}
 									</button>
 									<ul
 										id="company-submenu"
@@ -139,7 +203,7 @@ function Header() {
 												}}
 												className={`nav-link site-nav-link site-nav-sublink ${isAboutPage ? "about-bridge-nav-link" : ""} ${pathname === "/contact" ? "site-nav-link-active" : ""}`}
 											>
-												Contact
+												{copy.contact}
 											</Link>
 										</li>
 										<li>
@@ -151,7 +215,7 @@ function Header() {
 												}}
 												className={`nav-link site-nav-link site-nav-sublink ${isAboutPage ? "about-bridge-nav-link" : ""} ${pathname === "/about" ? "site-nav-link-active" : ""}`}
 											>
-												About Us
+												{copy.about}
 											</Link>
 										</li>
 									</ul>
@@ -159,13 +223,47 @@ function Header() {
 						</ul>
 					</nav>
 
+						<div className="site-language-switch" ref={languageMenuRef}>
+							<button
+								type="button"
+								className={`site-language-trigger ${isAboutPage ? "about-bridge-nav-link" : ""}`}
+								onClick={() => setIsLanguageOpen((open) => !open)}
+								aria-label={copy.changeLanguage}
+								aria-haspopup="listbox"
+								aria-expanded={isLanguageOpen}
+							>
+								<Globe02Icon width={20} className="site-language-icon" />
+								<span className="site-language-code">{language.toUpperCase()}</span>
+							</button>
+							{isLanguageOpen && (
+								<ul className="site-language-menu" role="listbox" aria-label={copy.selectLanguage}>
+									{LANGUAGE_OPTIONS.map((option) => (
+										<li key={option.value}>
+											<button
+												type="button"
+												className={`site-language-option ${language === option.value ? "site-language-option-active" : ""}`}
+												onClick={() => {
+													setLanguage(option.value);
+													setIsLanguageOpen(false);
+												}}
+												role="option"
+												aria-selected={language === option.value}
+											>
+												{option.label}
+											</button>
+										</li>
+									))}
+								</ul>
+							)}
+						</div>
+
 					<Link
 						href="/request-quote"
 						onClick={() => setIsMenuOpen(false)}
 						className={`quote-button site-nav-quote ${isAboutPage ? "about-bridge-quote-button" : ""}`}
-						aria-label="Request a quote"
+						aria-label={copy.requestDemo}
 					>
-						Request a Demo
+							{copy.requestDemo}
 					</Link>
 				</div>
 			</div>
